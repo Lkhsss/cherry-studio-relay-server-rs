@@ -16,7 +16,12 @@ RUN mkdir src \
     && rm -rf src
 
 COPY src ./src
-RUN cargo build --release --locked --bin cherry-relay \
+# COPY preserves the source files' original mtimes, which can be older than the
+# placeholder build output left by the dependency layer above. Cargo compares mtimes
+# and would then skip compiling the real crate, shipping the empty placeholder `main`.
+# Drop only this crate's artifacts (dependencies stay cached) so it must be rebuilt.
+RUN cargo clean --release -p cherry-studio-relay-server-rs \
+    && cargo build --release --locked --bin cherry-relay \
     && mkdir -p /out \
     && cp target/release/cherry-relay /out/cherry-relay
 
@@ -24,7 +29,7 @@ RUN cargo build --release --locked --bin cherry-relay \
 FROM alpine:3.22 AS runtime
 LABEL org.opencontainers.image.title="Cherry Relay (Rust)" \
       org.opencontainers.image.description="Self-hosted Cherry Relay server (Rust rewrite)" \
-      org.opencontainers.image.source="https://github.com/CherryHQ/cherry-studio-relay-server" \
+      org.opencontainers.image.source="https://github.com/Lkhsss/cherry-studio-relay-server-rust" \
       org.opencontainers.image.licenses="MIT"
 
 RUN apk add --no-cache ca-certificates \
