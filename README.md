@@ -84,7 +84,7 @@ The workflow files in this directory assume the rewrite folder is its own reposi
 
 ```sh
 docker run --rm -p 8787:8787 -e RELAY_HOST=0.0.0.0 -e RELAY_PORT=8787 \
-  ghcr.io/<owner>/<repo>:latest
+  ghcr.io/lkhsss/cherry-studio-relay-server-rs:latest
 ```
 
 Terminate TLS in a reverse proxy: the Rust runtime rejects `RELAY_TLS_CERT`/`RELAY_TLS_KEY`.
